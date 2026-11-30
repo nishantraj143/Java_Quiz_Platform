@@ -1,108 +1,23 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 
-public class Score extends JFrame implements ActionListener {
-
-    JButton exit;
-    String name;
-    int score;
-
-    Score(String name, int score) {
-        this.name = name;
-        this.score = score;
-
-        Color navy = new Color(12, 22, 43);
-        Color cyan = new Color(0, 220, 255);
-        Color darkBlue = new Color(27, 42, 66);
-
-        setTitle("Java Quiz Platform - Result");
-        setSize(800, 600);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(null);
-        getContentPane().setBackground(navy);
-
-        // Heading
-        JLabel heading = new JLabel("QUIZ COMPLETED!");
-        heading.setBounds(100, 35, 600, 50);
-        heading.setFont(new Font("Arial", Font.BOLD, 34));
-        heading.setForeground(cyan);
-        heading.setHorizontalAlignment(SwingConstants.CENTER);
-        add(heading);
-
-        // Student name
-        JLabel student = new JLabel("Well done, " + name + "!");
-        student.setBounds(100, 95, 600, 40);
-        student.setFont(new Font("Arial", Font.BOLD, 24));
-        student.setForeground(Color.WHITE);
-        student.setHorizontalAlignment(SwingConstants.CENTER);
-        add(student);
-
-        // Trophy image
-        ImageIcon icon = new ImageIcon("icon/Golden Trophy Achievement Glow.png");
-
-        if (icon.getIconWidth() > 0) {
-            Image scaled = icon.getImage().getScaledInstance(
-                200, 170, Image.SCALE_SMOOTH
-            );
-
-            JLabel trophy = new JLabel(new ImageIcon(scaled));
-            trophy.setBounds(300, 145, 200, 170);
-            add(trophy);
-        }
-
-        // Score
-        JLabel result = new JLabel(
-            "Your Score: " + score + " / 100"
-        );
-        result.setBounds(100, 335, 600, 50);
-        result.setFont(new Font("Arial", Font.BOLD, 32));
-        result.setForeground(cyan);
-        result.setHorizontalAlignment(SwingConstants.CENTER);
-        add(result);
-
-        // Performance message
-        String message;
-
-        if (score >= 80) {
-            message = "Excellent! Keep it up!";
-        } else if (score >= 50) {
-            message = "Good job! Keep practising!";
-        } else {
-            message = "Keep learning and try again!";
-        }
-
-        JLabel feedback = new JLabel(message);
-        feedback.setBounds(100, 390, 600, 35);
-        feedback.setFont(new Font("Arial", Font.BOLD, 19));
-        feedback.setForeground(Color.WHITE);
-        feedback.setHorizontalAlignment(SwingConstants.CENTER);
-        add(feedback);
-
-        // Exit button
-        exit = new JButton("EXIT");
-        exit.setBounds(300, 465, 200, 50);
-        exit.setFont(new Font("Arial", Font.BOLD, 20));
-        exit.setBackground(cyan);
-        exit.setForeground(navy);
-        exit.setBorder(BorderFactory.createLineBorder(cyan, 2));
-        exit.setFocusPainted(false);
-        exit.setOpaque(true);
-        exit.addActionListener(this);
-        add(exit);
-
-        setVisible(true);
+public class Score extends JFrame {
+    public Score(User user, String topic, int total, int correct, int wrong, int score,
+                 int earned, int deducted, int switches, Runnable refresh) {
+        Theme.style(this, "Java Quiz Platform - Result", 720, 570);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        JPanel root = new JPanel(new BorderLayout(15, 15)); root.setBackground(Theme.NAVY); root.setBorder(BorderFactory.createEmptyBorder(25, 35, 25, 35));
+        JLabel title = Theme.heading("QUIZ COMPLETED!"); title.setHorizontalAlignment(SwingConstants.CENTER); root.add(title, BorderLayout.NORTH);
+        JPanel details = Theme.panel(); details.setLayout(new GridLayout(0, 2, 12, 12));
+        addRow(details, "Student", user.getName()); addRow(details, "Topic", topic); addRow(details, "Total questions", String.valueOf(total));
+        addRow(details, "Correct answers", String.valueOf(correct)); addRow(details, "Wrong / unanswered", String.valueOf(wrong));
+        addRow(details, "Score", score + " / " + (total * 10)); addRow(details, "Coins earned", "+" + earned); addRow(details, "Coins deducted", "-" + deducted);
+        addRow(details, "Total coin balance", String.valueOf(user.getCoins())); addRow(details, "Focus switches", switches + " times");
+        root.add(details, BorderLayout.CENTER);
+        JPanel actions = new JPanel(); actions.setOpaque(false); JButton home = Theme.button("BACK TO HOME"); JButton exit = Theme.button("EXIT");
+        home.addActionListener(e -> { dispose(); refresh.run(); });
+        exit.addActionListener(e -> { dispose(); System.exit(0); }); actions.add(home); actions.add(exit); root.add(actions, BorderLayout.SOUTH);
+        add(root); setVisible(true);
     }
-
-    public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == exit) {
-            dispose();
-            new login();
-        }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new Score("User", 80));
-    }
+    private void addRow(JPanel p, String key, String value) { p.add(Theme.label(key)); JLabel v = Theme.label(value); v.setForeground(Theme.CYAN); p.add(v); }
 }
